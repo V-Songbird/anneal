@@ -1,6 +1,6 @@
 ---
 type: knowledge
-summary: "What each anneal skill, script and hook reads, reports and may change, with every finding, option and limit; read before running a skill or changing a script, and to predict what anneal will do to a repository."
+summary: "What each Anneal skill, script and hook reads, reports and may change, with every finding, option and limit; read before running a skill or changing a script, and to predict what Anneal will do to a repository."
 related_files:
   - README.md
   - skills/overview/SKILL.md
@@ -62,7 +62,7 @@ Anneal adds four skills, which are commands:
 
 | Skill | What it does | Changes files? |
 | --- | --- | --- |
-| `overview` | Says what anneal finds here and which skill to run next | Never |
+| `overview` | Says what Anneal finds here and which skill to run next | Never |
 | `repo-layout` | Audits layout, or plans a migration | Only steps you approve |
 | `session-review` | Reviews one session, or finds steps many sessions repeat | Only changes you choose |
 | `repo-docs` | Reports where documentation disagrees with behavior | Only with `fix` or a cleanup request |
@@ -86,7 +86,7 @@ The table shows Claude Code's form. A skill's name differs by host:
 | Report where documentation disagrees with current behavior | `/anneal:repo-docs` |
 | Apply fixes, trim, adopt a policy, or work on one README | `/anneal:repo-docs [fix\|maintain\|adopt\|readme] [path or concern]` |
 
-To scan from the plugin folder yourself; the second form adds evidence:
+Run these from the plugin folder; the second form adds evidence:
 
 ```shell
 node scripts/audit.js --root "<your-repository>"
@@ -147,7 +147,7 @@ At the root, a check command is any of these:
 - A `package.json` script such as `test`, `lint` or `check`.
 - A `Makefile` target or `justfile` recipe so named.
 - A `scripts/` Node script.
-- A harness runner such as collet's.
+- A harness runner such as Collet's.
 - A build tool's own check: `cargo test`, `go test ./...`, `dotnet test`, Gradle, Maven, `tox`, `nox` or `pytest`.
 - `node --test`, when there is no `package.json` or `.gitmodules`.
 
@@ -181,7 +181,7 @@ The skill routes each finding to one place:
 | --- | --- |
 | A project fact | The map file |
 | A fact about your machine | Your own global file, reported and never written |
-| A mistake a machine could catch | A check to write; with a `.collet/` directory, a suggestion to run collet's `check-writer`, which it never runs |
+| A mistake a machine could catch | A check to write; with a `.collet/` directory, a suggestion to run Collet's `check-writer`, which it never runs |
 | A long document | `repo-docs` |
 | A structural problem | `repo-layout` |
 

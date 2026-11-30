@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "0.10.0-alpha",
-  "description": "Improves agent navigation through a repository, turns session detours into approved map-file changes, finds steps sessions repeat that a plain script could run, and reconciles documentation and non-code development files with current behavior. Includes audit-only review, an approved layout migration, README review, host consistency and repository hygiene.",
+  "description": "Zero-model codebase navigation and docs hygiene for Claude Code, Codex and Antigravity: layout audits, Start-here maps, transcript detour mining, doc-vs-code drift checks and hidden-character guards.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",
@@ -23,7 +23,7 @@
   "skills": "./skills/",
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
-    "displayName": "anneal",
+    "displayName": "Anneal",
     "shortDescription": "Improve navigation, learn from sessions and reconcile docs",
     "longDescription": "Improves agent navigation through a repository, turns session detours into approved map-file changes, finds steps sessions repeat that a plain script could run, and reconciles documentation and non-code development files with current behavior. Includes audit-only review, an approved layout migration, README review, host consistency and repository hygiene.",
     "developerName": "Victor Villegas",

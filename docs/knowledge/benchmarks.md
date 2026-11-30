@@ -1,16 +1,17 @@
 ---
 type: knowledge
-summary: "Every published anneal measurement on Claude Code, with its model, date, sample size, method and limits: the map-file runs, the held-out run, the three-case run, the migration-step run and the SDK run, plus the Codex and Antigravity gaps; read before changing a published number."
+summary: "Every published Anneal measurement on Claude Code, with its model, date, sample size, method and limits: the map-file runs, the held-out run, the three-case run, the migration-step run and the SDK run, plus the Codex and Antigravity gaps; read before changing a published number."
 related_files:
   - README.md
   - evals/
   - assets/hero.svg
+  - assets/hero-map.svg
   - assets/demo.svg
 ---
 
 # Anneal benchmarks
 
-This page holds every measurement Anneal publishes, with its model, sample size and limits. The README gives the map file result in prose, under [Does it work?](../../README.md#does-it-work).
+This page holds every measurement Anneal publishes, with its model, sample size and limits. The README gives the November 9, 2026 SDK result and the map-file graphic, under [Does it work?](../../README.md#does-it-work).
 
 Each result belongs to the named model and recorded run. Missing measurements remain marked as unmeasured. The raw records are kept outside this repository.
 
@@ -29,7 +30,7 @@ Each result belongs to the named model and recorded run. Missing measurements re
 
 ## Claude Code results
 
-The first two tables compare two map files, not sessions with and without anneal: no session in them loaded the plugin. They test a `Start here` line that points an agent at the right package or contract section.
+The first two tables compare two map files, not sessions with and without Anneal: no session in them loaded the plugin. They test a `Start here` line that points an agent at the right package or contract section.
 
 ## Map file runs
 
@@ -41,7 +42,7 @@ The first two tables compare two map files, not sessions with and without anneal
 
 Paired navigation runs: Claude Code under WSL2 with `claude-opus-5[1m]`, twelve runs, three tasks by two map files by two fresh sessions. The arms did not differ in correctness. Characters and list-price cost cover the two contract-task runs per arm; those with the lines took 58 seconds against 45. In the package lookup the original runs opened three decoy files and the others one. In the control task, which needs no orientation, the lines cost 244 characters and the oriented runs used 8 tool calls against 11. Two runs per arm cannot tell a small effect from noise.
 
-<p align="center"><img src="../../assets/hero.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
+<p align="center"><img src="../../assets/hero-map.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
 
 ## Held-out map file runs
 
@@ -97,11 +98,11 @@ It ran 2026-11-16, took 20 seconds and passed 8 of 8 checks.
 
 </details>
 
-The demo is one recorded session on Claude Code with Claude Opus 5.5, on 2026-11-16. It is not a comparison and not a sample.
+The demo is one recorded session through the Claude Agent SDK (not a Claude Code session) with Claude Opus 5.5, on 2026-11-16. It is not a comparison and not a sample.
 
 Method: the session was asked to list navigation problems. Anneal named three of six and changed no file. The run took 20 seconds and passed 8 of 8 checks.
 
-Limits: one session cannot show how often Anneal finds the same three problems. The six problems are the ones in that repository, so the count does not carry to yours. The README does not state the plugin revision, the cost or the list of the 8 checks, so this page does not either.
+Limits: one session cannot show how often Anneal finds the same three problems. The six problems are the ones in that repository, so the count does not carry to yours. The recording does not state the plugin revision, the cost or the list of the 8 checks.
 
 ## Losses
 
@@ -113,7 +114,7 @@ Every loss the page holds, in one place. Each is a small sample and describes on
 
 ## Codex results
 
-<!-- foundry:evidence {"platform":"Codex","status":"pending","reason":"No Codex performance measurements are available."} -->
+<!-- foundry:evidence {"platform":"Codex","status":"pending","source":"docs/knowledge/benchmarks.md","reason":"No Codex performance measurements are available."} -->
 | Model | Setup | Correct runs | Contract characters read |
 | --- | --- | --- | --- |
 | Not measured | Not measured | Not measured | Not measured |
@@ -122,7 +123,7 @@ No Codex session has been measured yet.
 
 ## Antigravity results
 
-<!-- foundry:evidence {"platform":"Antigravity","status":"pending","reason":"No Antigravity performance measurements are available."} -->
+<!-- foundry:evidence {"platform":"Antigravity","status":"pending","source":"docs/knowledge/benchmarks.md","reason":"No Antigravity performance measurements are available."} -->
 | Model | Setup | Correct runs | Contract characters read |
 | --- | --- | --- | --- |
 | Not measured | Not measured | Not measured | Not measured |
