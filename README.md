@@ -2,7 +2,7 @@
   <img src="assets/banner-light.png#gh-light-mode-only" alt="Anneal" width="900" />
   <img src="assets/banner-dark.png#gh-dark-mode-only" alt="Anneal" width="900" />
   <h1>Anneal</h1>
-  <p><strong>Help coding agents find their way around an existing project.</strong></p>
+  <p><strong>Help the assistant find its way around an existing project.</strong></p>
 </div>
 
 <p align="center"><strong>Available on</strong></p>
@@ -60,17 +60,19 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 - **`/anneal:session-review`** reads one past session and proposes changes to your instructions.
 - **`/anneal:repo-docs`** reports where your docs disagree with the code.
 
-Codex and Antigravity use [other names](docs/knowledge/how-it-works.md#what-you-can-do). The one setting is in [Anneal settings](docs/knowledge/settings.md).
+Codex and Antigravity use [other names](docs/knowledge/how-it-works.md#what-you-can-do). Most people never change a setting; [Anneal settings](docs/knowledge/settings.md) lists the one switch.
 
 ## Does it work?
 
-In recorded test sessions on Claude Code with Claude Opus 5, two `Start here` lines in a project's map file cut what the assistant read. It read about 31,000 characters, against about 123,000. All 12 sessions were correct. None loaded Anneal. The run date is not recorded.
+In recorded test sessions on November 9, 2026, Opus 5.5 ran 90 sessions through Anthropic's test runner, not Claude Code. Automatic file checks and Sonnet 5.5 judges graded 15 cases, and 13 passed all three runs.
+
+**Anneal scored 1 of 3 against 3 of 3 on one reply check and stopped without a Git identity. One Claude Code migration step also cost $0.58 against $0.27.**
+
+Earlier Claude Code map-file chart on Claude Opus 5 (12 sessions, none loaded Anneal, run date not recorded):
 
 <p align="center"><img src="assets/hero.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
 
-**The sessions with the lines took 58 seconds against 45.** Two runs each way cannot show a small effect.
-
-A test of Anneal itself ran on November 9, 2026, with Claude Opus 5.5. In 13 of 15 cases, every check passed in all three runs, a small exploratory sample. **Anneal lost in three places.** No Codex or Antigravity session has been measured yet. Results vary between runs.
+No Codex or Antigravity session has been measured yet. Results vary between runs.
 
 [Anneal benchmarks](docs/knowledge/benchmarks.md) has every batch and each loss.
 
