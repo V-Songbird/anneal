@@ -1,6 +1,6 @@
 {
   "name": "anneal",
-  "version": "0.10.0-alpha",
+  "version": "0.10.1-alpha",
   "description": "Zero-model codebase navigation and docs hygiene for Claude Code, Codex and Antigravity: layout audits, Start-here maps, transcript detour mining, doc-vs-code drift checks and hidden-character guards.",
   "author": {
     "name": "Victor Villegas",
