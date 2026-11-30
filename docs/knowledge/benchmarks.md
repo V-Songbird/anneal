@@ -5,6 +5,7 @@ related_files:
   - README.md
   - evals/
   - assets/hero.svg
+  - assets/hero-map.svg
   - assets/demo.svg
 ---
 
@@ -41,7 +42,7 @@ The first two tables compare two map files, not sessions with and without Anneal
 
 Paired navigation runs: Claude Code under WSL2 with `claude-opus-5[1m]`, twelve runs, three tasks by two map files by two fresh sessions. The arms did not differ in correctness. Characters and list-price cost cover the two contract-task runs per arm; those with the lines took 58 seconds against 45. In the package lookup the original runs opened three decoy files and the others one. In the control task, which needs no orientation, the lines cost 244 characters and the oriented runs used 8 tool calls against 11. Two runs per arm cannot tell a small effect from noise.
 
-<p align="center"><img src="../../assets/hero.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
+<p align="center"><img src="../../assets/hero-map.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
 
 ## Held-out map file runs
 

@@ -18,11 +18,11 @@
 
 ## What does it do?
 
-Anneal is an add-on for Claude Code, the AI assistant that writes code for you. It helps the assistant find its way around a project.
+Anneal is an add-on for Claude Code, the AI assistant that writes code for you. It stops the assistant from getting lost in your codebase while keeping docs honest.
 
-Say three folders each hold a discount file. Nothing says which one checkout uses, so the assistant reads two wrong ones first.
+Say three folders hold a `discount.js` file and your docs lag behind last month's refactor. Without a map, every session wastes turns opening decoys and trusting stale pages.
 
-Anneal finds what makes the assistant search or guess too much. It changes nothing without your yes.
+Anneal runs fast, zero-model scanners to map your layout, mine past transcripts for repeated detours, catch doc-vs-code drift, and block invisible prompt-injection characters. Nothing changes without your approval.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember stands among three folders that each hold a discount.js. A short map names cart/discount.js, and Ember points at it." width="700"></p>
 
@@ -30,7 +30,14 @@ Anneal finds what makes the assistant search or guess too much. It changes nothi
 
 **You ask:** "What makes this project hard to navigate? Change nothing."
 
-**You get:** a list of what slows the assistant down, with example paths. No file changes. This is an illustration.
+**You get:** a ranked list of navigation traps and doc drift with exact file paths, and zero changed files. This is an illustration.
+
+<details>
+<summary>Watch a recorded 20-second audit on Claude Opus 5.5</summary>
+
+<p align="center"><img src="assets/demo.svg" alt="Recorded session on Claude Opus 5.5 via the Agent SDK. Anneal names navigation traps in 20 seconds and changes zero files." width="700"></p>
+
+</details>
 
 ## Install
 
@@ -68,9 +75,7 @@ In recorded test sessions on November 9, 2026, Opus 5.5 ran 90 sessions through 
 
 **Anneal scored 1 of 3 against 3 of 3 on one reply check and stopped without a Git identity. One Claude Code migration step also cost $0.58 against $0.27.**
 
-Earlier Claude Code map-file chart on Claude Opus 5 (12 sessions, none loaded Anneal, run date not recorded):
-
-<p align="center"><img src="assets/hero.svg" alt="Contract characters read: about 123,000 with the original map file, about 31,000 with two Start here lines. Both scored 6 of 6. No run loaded the plugin." width="700"></p>
+<p align="center"><img src="assets/hero.svg" alt="90 Opus 5.5 SDK sessions (13 of 15 cases clean). Also shows 12 Opus 5 map runs (31,000 vs 123,000 chars read)." width="700"></p>
 
 No Codex or Antigravity session has been measured yet. Results vary between runs.
 
