@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "0.10.1-alpha",
-  "description": "Zero-model codebase navigation and docs hygiene for Claude Code, Codex and Antigravity: layout audits, Start-here maps, transcript detour mining, doc-vs-code drift checks and hidden-character guards.",
+  "description": "Maps confusing folders, catches outdated docs and broken links, learns from past chats where the assistant got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",
@@ -15,8 +15,8 @@
     "codebase",
     "navigation",
     "audit",
-    "migration",
-    "refactoring",
+    "docs",
+    "sessions",
     "AGENTS.md",
     "layout"
   ],
@@ -24,8 +24,8 @@
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
     "displayName": "Anneal",
-    "shortDescription": "Improve navigation, learn from sessions and reconcile docs",
-    "longDescription": "Improves agent navigation through a repository, turns session detours into approved map-file changes, finds steps sessions repeat that a plain script could run, and reconciles documentation and non-code development files with current behavior. Includes audit-only review, an approved layout migration, README review, host consistency and repository hygiene.",
+    "shortDescription": "Map confusing folders, keep docs current and learn from past chats",
+    "longDescription": "Helps your coding assistant find the right files faster without guessing. Audits confusing folders and missing project maps, catches broken links and outdated docs, learns from past Claude Code, Codex and Antigravity sessions where the assistant went in circles, and blocks invisible characters in instruction files. Changes nothing without your approval.",
     "developerName": "Victor Villegas",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],

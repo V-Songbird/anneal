@@ -206,7 +206,7 @@ A prompt repeated across repositories, a step for CI or a schedule, and a mistak
 
 ## Documentation
 
-`repo-docs` inventories maintained documentation and reviews every README with its checker. It runs the layout audit without its migration. It checks claims, references, host instructions, setup and ignore rules against evidence.
+`repo-docs` inventories maintained documentation and reviews every README with its checker. It runs the layout audit without proposing layout edits. It checks claims, references, host instructions, setup and ignore rules against evidence.
 
 Its report separates verified claims from unresolved ones, and static host checks from live execution. Changes to standing instructions need your authorization. Runtime, hook, permission and publishing changes are proposed separately.
 

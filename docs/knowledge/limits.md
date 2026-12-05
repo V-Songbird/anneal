@@ -1,6 +1,6 @@
 ---
 type: knowledge
-summary: "Every current limit of Anneal in full: what its findings, import rewriting, session reviews, redaction and documentation checks do not cover, and which behavior is observed, tested or unverified on each host; read before relying on an Anneal finding, and before changing a script."
+summary: "Every current limit of Anneal in full: what its findings, past-chat reviews, redaction and documentation checks do not cover, and which behavior is observed, tested or unverified on each host; read before relying on an Anneal finding, and before changing a script."
 related_files:
   - README.md
   - docs/knowledge/how-it-works.md
@@ -9,8 +9,6 @@ related_files:
 # Anneal limits
 
 This page states each limit of Anneal in full. The README names the ones that matter most, under [Good to know](../../README.md#good-to-know).
-
-Anneal is experimental. It has no support or stability promise, and it can change or disappear without a migration path.
 
 | Limit | What it means for you |
 | --- | --- |

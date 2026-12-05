@@ -18,11 +18,11 @@
 
 ## What does it do?
 
-Anneal is an add-on for Claude Code, the AI assistant that writes code for you. It stops the assistant from getting lost in your codebase while keeping docs honest.
+Anneal is an add-on for Claude Code, the AI assistant that writes code for you. It maps confusing folders, catches outdated docs and learns from past chats where the assistant got stuck.
 
-Say three folders hold a `discount.js` file and your docs lag behind last month's refactor. Without a map, every session wastes turns opening decoys and trusting stale pages.
+Say three folders hold a `discount.js` file and your guides lag behind recent changes. Without a project map, every chat wastes turns opening decoys and trusting stale pages.
 
-Anneal runs fast, zero-model scanners to map your layout, mine past transcripts for repeated detours, catch doc-vs-code drift, and block invisible prompt-injection characters. Nothing changes without your approval.
+Anneal scans your project locally without an AI model. It spots navigation traps, broken links and doc drift. It also checks past chats across all three hosts and blocks hidden characters. Nothing changes without your approval.
 
 <p align="center"><img src="assets/mascot.svg" alt="Ember stands among three folders that each hold a discount.js. A short map names cart/discount.js, and Ember points at it." width="700"></p>
 
@@ -35,13 +35,13 @@ Anneal runs fast, zero-model scanners to map your layout, mine past transcripts 
 <details>
 <summary>Watch a recorded 20-second audit on Claude Opus 5.5</summary>
 
-<p align="center"><img src="assets/demo.svg" alt="Recorded session on Claude Opus 5.5 via the Agent SDK. Anneal names navigation traps in 20 seconds and changes zero files." width="700"></p>
+<p align="center"><img src="assets/demo.svg" alt="Recorded session on Claude Opus 5.5 through Anthropic's test runner. Anneal names navigation traps in 20 seconds and changes zero files." width="700"></p>
 
 </details>
 
 ## Install
 
-You need Claude Code 2.1.323 or later, [Node.js](https://nodejs.org) 22 or later, and Git. Node.js runs Anneal's helpers. Git keeps a history of your files.
+You need Claude Code 2.1.323 or later, [Node.js](https://nodejs.org) 22 or later, and Git. Node.js runs Anneal locally. Git keeps a history of your files.
 
 1. Open Claude Code.
 2. Type these two lines, one at a time:
@@ -62,10 +62,10 @@ To get a new version, follow [Update](docs/knowledge/install.md#update).
 ## How to use it
 
 - **`/anneal:overview`** shows what Anneal finds and what to run next.
-- **`/anneal:repo-layout audit`** lists what slows the assistant down. It changes nothing.
-- **`/anneal:repo-layout`** plans a cleanup, and you approve each step.
-- **`/anneal:session-review`** reads one past session and proposes changes to your instructions.
-- **`/anneal:repo-docs`** reports where your docs disagree with the code.
+- **`/anneal:repo-layout audit`** lists confusing folders, missing maps and broken links. It changes nothing.
+- **`/anneal:repo-layout`** proposes targeted map fixes, and waits for your approval.
+- **`/anneal:session-review`** checks past chats across all three hosts and proposes map updates.
+- **`/anneal:repo-docs`** reports broken links and outdated docs.
 
 Codex and Antigravity use [other names](docs/knowledge/how-it-works.md#what-you-can-do). Most people never change a setting; [Anneal settings](docs/knowledge/settings.md) lists the one switch.
 
@@ -73,9 +73,9 @@ Codex and Antigravity use [other names](docs/knowledge/how-it-works.md#what-you-
 
 In recorded test sessions on November 9, 2026, Opus 5.5 ran 90 sessions through Anthropic's test runner, not Claude Code. Automatic file checks and Sonnet 5.5 judges graded 15 cases, and 13 passed all three runs.
 
-**Anneal scored 1 of 3 against 3 of 3 on one reply check and stopped without a Git identity. One Claude Code migration step also cost $0.58 against $0.27.**
+**Anneal scored 1 of 3 against 3 of 3 on one reply check and stopped without a Git identity. One recorded Claude Code file-move step (now retired) also cost $0.58 against $0.27.**
 
-<p align="center"><img src="assets/hero.svg" alt="90 Opus 5.5 SDK sessions (13 of 15 cases clean). Also shows 12 Opus 5 map runs (31,000 vs 123,000 chars read)." width="700"></p>
+<p align="center"><img src="assets/hero.svg" alt="90 Anthropic test-runner sessions on Opus 5.5 (13 of 15 cases clean). Also shows 12 Opus 5 map runs (31,000 vs 123,000 chars read)." width="700"></p>
 
 No Codex or Antigravity session has been measured yet. Results vary between runs.
 
@@ -83,12 +83,10 @@ No Codex or Antigravity session has been measured yet. Results vary between runs
 
 ## Good to know
 
-Anneal is experimental. It has no support or stability promise, and it can change or disappear.
-
 - **Findings are estimates.** Your framework's habits come first.
-- **Moving files is partly automatic.** Anneal fixes some imports. Review the rest.
-- **Moving files is unverified on Codex.**
-- **Hiding private details is best effort.** Read a session excerpt before you share it.
+- **Hiding private details is best effort.** Read a past-chat excerpt before sharing it.
+- **Doc checks stay local.** Anneal checks local links and drift, not Git history or external sites.
+- **Codex live runs are unverified.** Claude Code and Antigravity ran live; Codex is fixture-tested.
 
 [Anneal limits](docs/knowledge/limits.md) lists every limit in full.
 

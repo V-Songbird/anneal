@@ -12,7 +12,7 @@ related_files:
 
 This page says how to install Anneal on each host, how to tell it worked and how to move to a new release. The short form is in the README, under [Install](../../README.md#install).
 
-Every host needs Node.js 22 or later; confirm `node --version`. A migration, which moves files, also needs a commit, a clean tree and `git config user.email`. An audit does not.
+Every host needs Node.js 22 or later; confirm with `node --version`.
 
 ## Claude Code
 
@@ -40,7 +40,7 @@ codex plugin marketplace add V-Songbird/foundry
 codex plugin add anneal@foundry
 ```
 
-In `/hooks`, trust the `SessionStart` hook and the two `PreToolUse` hooks. A hook is a program the host runs, and [Codex hook trust](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks) says a changed one needs another review. Then start a new session.
+In `/hooks`, trust the `SessionStart` hook and the `PreToolUse` hook. A hook is a program the host runs, and [Codex hook trust](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks) says a changed one needs another review. Then start a new session.
 
 To check that it worked, run `codex plugin list --marketplace foundry` in a terminal. The list names `anneal`.
 

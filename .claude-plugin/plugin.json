@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "0.10.1-alpha",
-  "description": "Zero-model codebase navigation and docs hygiene for Claude Code, Codex and Antigravity: layout audits, Start-here maps, transcript detour mining, doc-vs-code drift checks and hidden-character guards.",
+  "description": "Maps confusing folders, catches outdated docs and broken links, learns from past chats where the assistant got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/V-Songbird/anneal",
   "repository": "https://github.com/V-Songbird/anneal",
   "icon": "./assets/icon-on-light.png",
-  "keywords": ["conventions", "codebase", "navigation", "audit", "migration", "refactoring", "CLAUDE.md", "AGENTS.md", "layout"]
+  "keywords": ["conventions", "codebase", "navigation", "audit", "docs", "sessions", "CLAUDE.md", "AGENTS.md", "layout"]
 }

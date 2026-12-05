@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "0.10.1-alpha",
-  "description": "Zero-model codebase navigation and docs hygiene for Claude Code, Codex and Antigravity: layout audits, Start-here maps, transcript detour mining, doc-vs-code drift checks and hidden-character guards.",
+  "description": "Maps confusing folders, catches outdated docs and broken links, learns from past chats where the assistant got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "author": {
     "name": "Victor Villegas",
     "email": "victor.villegas@tuta.com"
@@ -15,8 +15,8 @@
     "codebase",
     "navigation",
     "audit",
-    "migration",
-    "refactoring",
+    "docs",
+    "sessions",
     "AGENTS.md",
     "layout",
     "antigravity"
