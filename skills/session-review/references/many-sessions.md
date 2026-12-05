@@ -17,7 +17,7 @@ Copy this checklist into your reply and tick it as you go.
 - [ ] 2. Each finding verified against its example lines
 - [ ] 3. Each finding routed
 - [ ] 4. Approved entries applied, diff shown
-- [ ] 5. Report written, with the unused tools and skills on Claude Code
+- [ ] 5. Report written
 
 ## 1. Collect the findings
 
@@ -27,7 +27,7 @@ node "<plugin root>/scripts/session-repeats.js" --root "<git rev-parse --show-to
 
 Add `--sessions-dir "<folder>"` for a folder the argument names, and `--session-file "<file>"` for each transcript it names. The script reads transcripts and prints JSON. It writes nothing. It needs Node 22 or later; without Node, say so and stop.
 
-- With no folder or file, it reads the Claude Code sessions of the repository and of each of its worktrees, and the Codex sessions that started in one of them. It skips the running session. On Antigravity, and on any other host, there is no known location: ask the owner for files or a folder.
+- With no folder or file, it auto-discovers Claude Code sessions of the repository and its worktrees, Codex rollouts that started in one of them, and Antigravity transcripts under `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` that reference the repository. It skips the running session on all three hosts.
 - `--min-sessions` sets how many sessions a finding must appear in, 3 by default, and `--limit` how many findings each kind keeps, 10 by default.
 - When the script exits 2, it found no session to read, or the root is not a Git work tree. Report its message and ask the owner for transcript files or a folder. Never guess a location.
 - `skipped` lists each transcript the script did not count, with its reason: `running-session`, or `unreadable` and the error. Report them; the other sessions still count.
@@ -82,21 +82,4 @@ A saved map file is not loaded into a session that is already running. Say so.
 - the entries applied, and the map file's line count before and after;
 - what was reported and not written: each prompt for the global instructions, each check worth writing, each step for CI, a hook or a schedule, and each navigation finding for another skill or a source;
 - what was dismissed, and why;
-- on Claude Code, the unused tools and skills, as below;
-- `skipped`, and the script's `limits`: matches are text equality after normalization, a step is listed and not judged, a navigation finding's cause is a hypothesis and each transcript gives at most 30 candidates, Antigravity sessions come only from files handed in, redaction is best effort, subagent transcripts and forked Codex rollouts count toward their parent session, and a Claude Code record another transcript copied counts once.
-
-### Unused tools and skills, on Claude Code
-
-Claude Code sends every tool definition and every skill description with each request. Its transcripts record that listing, so one more script can name what these sessions were sent and never called. Run it with the same root, folders and files as step 1:
-
-```
-node "<plugin root>/scripts/session-tools.js" --root "<git rev-parse --show-toplevel>"
-```
-
-It reads only Claude Code sessions and writes nothing. Skip it on Codex and Antigravity, whose transcripts carry no listing, and when it exits 2.
-
-- `unusedTools` and `unusedSkills` hold what at least `--min-sessions` sessions listed (3 by default) and no session read called, largest first, `--limit` of each (10 by default). `chars` is the size of the definition in characters. State no token count: none is measured.
-- `omitted` counts what the limit left out, and the tools of tool servers, which are never listed: a server is switched off whole in its own settings.
-- `paste` holds the lines for the owner's Claude Code settings: `permissions.deny` for the tools, and `skillOverrides` with `name-only` for the skills.
-
-Report the two lists, `sessionsRead` and `paste` to the owner, with the script's `limits`. **Never write a settings file, in the repository or outside it.** Unused in these sessions does not mean never needed: a denied tool cannot be called at all, so say which tools the owner may still want, such as one a rare task needs. A skill set to `name-only` keeps its name in the listing and can still be invoked.
+- `skipped`, and the script's `limits`: matches are text equality after normalization, a step is listed and not judged, a navigation finding's cause is a hypothesis and each transcript gives at most 30 candidates, Antigravity transcripts are discovered under `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` by repository path match, redaction is best effort, subagent transcripts and forked Codex rollouts count toward their parent session, and a Claude Code record another transcript copied counts once.

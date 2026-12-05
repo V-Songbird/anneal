@@ -16,15 +16,36 @@ const { HOME, redact } = require("./session-evidence-redaction.js");
 const { parseCutoff, records } = require("./session-evidence-records.js");
 const { analyzeClaude } = require("./session-evidence-claude.js");
 const { analyzeCodex } = require("./session-evidence-codex.js");
+const {
+  analyzeAntigravity,
+  antigravityHome,
+  findAntigravityTranscript,
+  isAntigravityRecord,
+} = require("./session-evidence-antigravity.js");
 
-const SESSION_VARIABLES = { claude: "CLAUDE_CODE_SESSION_ID", codex: "CODEX_THREAD_ID" };
+const SESSION_VARIABLES = {
+  claude: ["CLAUDE_CODE_SESSION_ID"],
+  codex: ["CODEX_THREAD_ID"],
+  antigravity: ["ANTIGRAVITY_CONVERSATION_ID", "AGY_CONVERSATION_ID"],
+};
 
-const ANALYZERS = { claude: analyzeClaude, codex: analyzeCodex };
+const ANALYZERS = { claude: analyzeClaude, codex: analyzeCodex, antigravity: analyzeAntigravity };
 
-// Codex rollout records wrap their data in a payload; Claude Code transcript records do not.
+function envSessionId(host, env) {
+  const vars = SESSION_VARIABLES[host] || [];
+  for (const name of vars) if (env[name]) return env[name];
+  return "";
+}
+
+// Codex rollout records wrap their data in a payload; Antigravity records carry step_index + type;
+// Claude Code transcript records carry neither.
 function detectHost(file) {
   const warnings = new Set();
-  for (const [, row] of records(fs.readFileSync(file), warnings)) return "payload" in row ? "codex" : "claude";
+  for (const [, row] of records(fs.readFileSync(file), warnings)) {
+    if ("payload" in row) return "codex";
+    if (isAntigravityRecord(row)) return "antigravity";
+    return "claude";
+  }
   throw new Error("The transcript holds no complete record.");
 }
 
@@ -41,6 +62,7 @@ function walk(dir) {
 // Never the latest session by guess: one id, and exactly one file that carries it.
 function findTranscript(host, sessionId, homes) {
   if (!homes[host]) return [];
+  if (host === "antigravity") return findAntigravityTranscript(sessionId, homes.antigravity);
   if (host === "codex") return walk(path.join(homes.codex, "sessions")).filter((file) => file.endsWith(`${sessionId}.jsonl`));
   const projects = path.join(homes.claude, "projects");
   let names = [];
@@ -52,14 +74,15 @@ function findTranscript(host, sessionId, homes) {
   return names.map((name) => path.join(projects, name, `${sessionId}.jsonl`)).filter((file) => fs.existsSync(file));
 }
 
-const USAGE = "usage: session-evidence.js [--session-file <file>] [--host claude|codex] [--session-id <id>]\n"
-  + "       [--claude-home <dir>] [--codex-home <dir>] [--before <ISO time with zone> | --before-line <line>] [--limit <1-30>]\n";
+const USAGE = "usage: session-evidence.js [--session-file <file>] [--host claude|codex|antigravity] [--session-id <id>]\n"
+  + "       [--claude-home <dir>] [--codex-home <dir>] [--antigravity-home <dir>] [--before <ISO time with zone> | --before-line <line>] [--limit <1-30>]\n";
 
 function main(argv, env = process.env) {
   const options = {
     "--session-file": null, "--host": null, "--session-id": null, "--before": null, "--before-line": null, "--limit": "6",
     "--claude-home": env.CLAUDE_CONFIG_DIR || (HOME ? path.join(HOME, ".claude") : null),
     "--codex-home": env.CODEX_HOME || (HOME ? path.join(HOME, ".codex") : null),
+    "--antigravity-home": antigravityHome(env),
   };
   const args = argv.slice(2);
   for (let i = 0; i < args.length; i += 2) {
@@ -80,18 +103,22 @@ function main(argv, env = process.env) {
   let file = options["--session-file"];
   if (file === null) {
     if (host === null) {
-      const present = Object.keys(SESSION_VARIABLES).filter((name) => env[SESSION_VARIABLES[name]]);
+      const present = Object.keys(SESSION_VARIABLES).filter((name) => Boolean(envSessionId(name, env)));
       if (present.length !== 1) {
-        return fail("session-evidence.js: cannot tell the host, because CLAUDE_CODE_SESSION_ID and CODEX_THREAD_ID are both set "
-          + "or both missing. Supply --host or --session-file.\n", 2);
+        return fail("session-evidence.js: cannot tell the host, because CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID and ANTIGRAVITY_CONVERSATION_ID "
+          + "are ambiguous or all missing. Supply --host or --session-file.\n", 2);
       }
       host = present[0];
     }
-    const sessionId = options["--session-id"] || env[SESSION_VARIABLES[host]] || "";
+    const sessionId = options["--session-id"] || envSessionId(host, env) || "";
     if (!/^[a-fA-F0-9-]{16,64}$/.test(sessionId)) {
       return fail("session-evidence.js: no unambiguous session id. Supply --session-file or --session-id.\n", 2);
     }
-    const matches = findTranscript(host, sessionId, { claude: options["--claude-home"], codex: options["--codex-home"] });
+    const matches = findTranscript(host, sessionId, {
+      claude: options["--claude-home"],
+      codex: options["--codex-home"],
+      antigravity: options["--antigravity-home"],
+    });
     if (matches.length !== 1) {
       return fail(`session-evidence.js: expected one transcript for that session, found ${matches.length}. Supply --session-file.\n`, 2);
     }
@@ -115,4 +142,4 @@ function fail(message, code) {
 
 if (require.main === module) process.exitCode = main(process.argv);
 
-module.exports = { analyzeClaude, analyzeCodex, detectHost, findTranscript, redact, main };
+module.exports = { analyzeAntigravity, analyzeClaude, analyzeCodex, detectHost, findTranscript, redact, main };

@@ -10,7 +10,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { directory } = require("./session-evidence-redaction.js");
 
-const USAGE = "usage: overview.js --root <repository> [--json] [--no-sessions] [--claude-home <dir>] [--codex-home <dir>]\n";
+const USAGE = "usage: overview.js --root <repository> [--json] [--no-sessions] [--claude-home <dir>] [--codex-home <dir>] [--antigravity-home <dir>]\n";
 const SCRIPT = (name) => path.join(__dirname, name);
 const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const number = (value) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -77,14 +77,15 @@ function sessions(root, homes) {
   const read = json.sessionsRead || {};
   const unnamed = ["commands", "sequences", "lookups"].flatMap((kind) => json.findings[kind] || []).filter((finding) => !finding.namedInMap).length;
   const shared = (json.findings.navigation || []).length;
+  const totalSessions = (read.claude || 0) + (read.codex || 0) + (read.antigravity || 0);
   const found = [
-    `${plural((read.claude || 0) + (read.codex || 0), "session")} read`,
+    `${plural(totalSessions, "session")} read`,
     `${plural(unnamed, "repeated step")} the map does not name`,
     `${plural(shared, "navigation finding")} shared by sessions`,
   ].join("; ");
   return {
     part: "Past sessions", skill: "session-review", found,
-    counts: { sessions: (read.claude || 0) + (read.codex || 0), subagentTranscripts: read.subagentTranscripts || 0, repeatedStepsNotInMap: unnamed, sharedNavigationFindings: shared },
+    counts: { sessions: totalSessions, subagentTranscripts: read.subagentTranscripts || 0, repeatedStepsNotInMap: unnamed, sharedNavigationFindings: shared },
     next: unnamed || shared ? "session-review all" : null,
   };
 }
@@ -96,7 +97,7 @@ function main(argv) {
     if (args[i] === "--json") options.json = true;
     else if (args[i] === "--no-sessions") options.sessions = false;
     else if (args[i] === "--root" && i + 1 < args.length) options.root = args[++i];
-    else if ((args[i] === "--claude-home" || args[i] === "--codex-home") && i + 1 < args.length) options.homes.push(args[i], args[++i]);
+    else if ((args[i] === "--claude-home" || args[i] === "--codex-home" || args[i] === "--antigravity-home") && i + 1 < args.length) options.homes.push(args[i], args[++i]);
     else return fail(USAGE, 2);
   }
   if (options.root === null) return fail(USAGE, 2);

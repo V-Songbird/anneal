@@ -63,10 +63,10 @@ function cutoffOf(before, line) {
 // counts it; only one that held conversation, not host metadata, earns a warning.
 function selects(line, row, cutoff) {
   if (!cutoff.time) return line < cutoff.line;
-  const time = new Date(row.timestamp || NaN);
+  const time = new Date(row.timestamp || row.created_at || NaN);
   if (!Number.isNaN(time.getTime())) return time < cutoff.time;
   cutoff.skipped += 1;
-  if (row.message || row.attachment || row.type === "response_item" || row.type === "event_msg") cutoff.withMessage += 1;
+  if (row.message || row.attachment || row.type === "response_item" || row.type === "event_msg" || row.type === "PLANNER_RESPONSE" || row.type === "USER_INPUT") cutoff.withMessage += 1;
   return false;
 }
 

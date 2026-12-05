@@ -207,7 +207,16 @@ describe("redaction", () => {
 describe("the command line", () => {
   const run = (args, env = {}) => spawnSync(process.execPath, [CLI, ...args], {
     encoding: "utf8",
-    env: { ...process.env, CLAUDE_CODE_SESSION_ID: "", CODEX_THREAD_ID: "", ...env },
+    env: {
+      ...process.env,
+      CLAUDE_CODE_SESSION_ID: "",
+      CODEX_THREAD_ID: "",
+      ANTIGRAVITY_CONVERSATION_ID: "",
+      AGY_CONVERSATION_ID: "",
+      ANTIGRAVITY_HOME: "",
+      ANTIGRAVITY_APP_DATA_DIR: "",
+      ...env,
+    },
   });
 
   test("a transcript handed over by path says which host wrote it", () => {
@@ -327,7 +336,18 @@ describe("the command line", () => {
     const runWith = (homedir, args, env = {}) => spawnSync(process.execPath, ["-e", `require("node:os").homedir = ${homedir};`
       + `require("node:os").userInfo = () => ({ username: "quillfen" });`
       + `process.exitCode = require(${JSON.stringify(CLI)}).main([process.execPath, ${JSON.stringify(CLI)}, ...${JSON.stringify(args)}]);`], {
-      encoding: "utf8", env: { ...process.env, CLAUDE_CODE_SESSION_ID: "", CODEX_THREAD_ID: "", CLAUDE_CONFIG_DIR: "", CODEX_HOME: "", ...env },
+      encoding: "utf8", env: {
+        ...process.env,
+        CLAUDE_CODE_SESSION_ID: "",
+        CODEX_THREAD_ID: "",
+        ANTIGRAVITY_CONVERSATION_ID: "",
+        AGY_CONVERSATION_ID: "",
+        CLAUDE_CONFIG_DIR: "",
+        CODEX_HOME: "",
+        ANTIGRAVITY_HOME: "",
+        ANTIGRAVITY_APP_DATA_DIR: "",
+        ...env,
+      },
     });
     const missing = `() => { throw new Error("no home directory"); }`;
     const file = transcript([

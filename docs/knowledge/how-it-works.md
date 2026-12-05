@@ -7,6 +7,8 @@ related_files:
   - skills/repo-layout/SKILL.md
   - skills/repo-docs/SKILL.md
   - skills/session-review/SKILL.md
+  - scripts/anneal.js
+  - scripts/refs-check.js
   - scripts/audit.js
   - scripts/readme-check.js
   - scripts/docs-check.js
@@ -31,13 +33,12 @@ An audit saves a file only after you say yes. A run nobody can answer, such as a
 
 - [The four skills](#the-four-skills)
 - [What you can do](#what-you-can-do)
+- [Unified doctor CLI](#unified-doctor-cli)
 - [Overview](#overview)
 - [Layout audit](#layout-audit)
 - [Start context, drift and left-behind memory](#start-context-drift-and-left-behind-memory)
 - [What counts as a check command](#what-counts-as-a-check-command)
-- [Migration](#migration)
 - [Session review](#session-review)
-- [Close-out](#close-out)
 - [Repeated steps](#repeated-steps)
 - [Documentation](#documentation)
 - [Hooks](#hooks)
@@ -63,9 +64,9 @@ Anneal adds four skills, which are commands:
 | Skill | What it does | Changes files? |
 | --- | --- | --- |
 | `overview` | Says what Anneal finds here and which skill to run next | Never |
-| `repo-layout` | Audits layout, or plans a migration | Only steps you approve |
-| `session-review` | Reviews one session, or finds steps many sessions repeat | Only changes you choose |
-| `repo-docs` | Reports where documentation disagrees with behavior | Only with `fix` or a cleanup request |
+| `repo-layout` | Runs the Repo Readiness Doctor and proposes targeted map, ignore, check and toolchain fixes | Only steps you approve |
+| `session-review` | Auto-discovers Claude Code, Codex and Antigravity transcripts to mine detours and repeated steps | Only changes you choose |
+| `repo-docs` | Verifies links, anchors and `related_files`, and reconciles docs with behavior | Only with `fix` or a cleanup request |
 
 ## What you can do
 
@@ -79,21 +80,31 @@ The table shows Claude Code's form. A skill's name differs by host:
 | --- | --- |
 | See what Anneal finds and which skill to run next | `/anneal:overview` |
 | Audit without edits | `/anneal:repo-layout audit` |
-| Plan a migration and approve each step | `/anneal:repo-layout` |
+| Propose targeted readiness fixes and approve each | `/anneal:repo-layout` |
 | Propose instruction changes from one session | `/anneal:session-review [transcript file]` |
-| Check whether deleting a finished session would lose work | `/anneal:session-review closeout <session id or transcript file>` |
-| Find what many sessions repeat | `/anneal:session-review all [sessions folder or transcript files]` |
+| Find what many sessions repeat across Claude Code, Codex and Antigravity | `/anneal:session-review all [sessions folder or transcript files]` |
 | Report where documentation disagrees with current behavior | `/anneal:repo-docs` |
 | Apply fixes, trim, adopt a policy, or work on one README | `/anneal:repo-docs [fix\|maintain\|adopt\|readme] [path or concern]` |
 
-Run these from the plugin folder; the second form adds evidence:
+Run the unified headless Repo Readiness Doctor from the plugin folder:
 
 ```shell
-node scripts/audit.js --root "<your-repository>"
+node scripts/anneal.js doctor --root "<your-repository>" --json
 node scripts/audit.js --root "<your-repository>" --json
 ```
 
 [Script options](#script-options) lists each script's flags.
+
+## Unified doctor CLI
+
+`node scripts/anneal.js doctor --root "<repo>" --json` runs four deterministic sections in one non-interactive pass and emits `{code, file, line, severity, section, message, fix_hint}` findings:
+
+- `layout`: map files, 20,000-character start-context budget, broken `@path` imports, invisible characters, toolchain pins, check commands, unignored build output, and naming traps.
+- `refs`: Markdown links, GitHub heading anchors, case-exact disk paths, clone-view leaks, `SKILL.md` references, frontmatter `related_files` with line numbers, and stale code-span paths under existing folders.
+- `docs`: privacy boundary, `.gitignore` rules, tracked private files, frontmatter schema, size caps, completed task notes, and filenames.
+- `maintain`: doc-vs-code drift, stale completed task notes, oversized records, per-entry doc groups, and native memory checks.
+
+Exit code is `0` when no finding meets `--fail-on` (`high` by default), `1` when findings exist at or above the threshold, and `2` on usage or invalid-root errors. Shortcuts `layout`, `refs`, `docs`, `maintain`, `docs-index`, `sessions`, `repeats`, and `draft-check` run individual subcommands.
 
 ## Overview
 
@@ -153,25 +164,9 @@ At the root, a check command is any of these:
 
 Manifests below the root, CI-only steps, Unity tests and commands only prose names do not count.
 
-## Migration
-
-The migration runs your project's checks once first, so an earlier failure is never blamed on a later step.
-
-For generic or duplicate names, large files, deep nesting or re-exports, the read-only `mapper` helper proposes which files belong together. You approve, trim or skip each proposal.
-
-Approved steps land one commit each on the branch `anneal/<YYYY-MM-DD>`, cut from your `HEAD`. A branch of that name elsewhere stops the run. A step that breaks a check is fixed or set aside on its own branch.
-
-It stops, leaving your branch as it was, when any of these holds:
-
-- `git status --porcelain` prints anything.
-- The repository has no commit.
-- `git config user.email` is empty.
-
-The map file it writes has the sections `Start here`, `Rules that outrank everything`, `Commands`, `Where things live`, `Conventions` and `Pitfalls`. It omits any section with nothing true to say. Reshaping your existing map file is a step of its own and moves sentences without rewriting them.
-
 ## Session review
 
-Only you can start `session-review`. It reads one Claude Code transcript or Codex rollout, and on Claude Code its subagent transcripts.
+Only you can start `session-review`. It auto-discovers transcripts on Claude Code, Codex and Antigravity (`<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl`), and on Claude Code also reads subagent transcripts.
 
 A script lists calls that failed, were refused or returned large output. It also lists navigation candidates: a path that did not exist, a whole file read again, a read the host cut. Each comes with a possible cause.
 
@@ -187,19 +182,9 @@ The skill routes each finding to one place:
 
 A bug that came and went, or temporary output, gets no rule. You see each change with its transcript line and choose which to apply. Nothing is committed. Output is capped at 6 candidates (30 at most).
 
-## Close-out
-
-`closeout <session id or transcript file>` says whether deleting a finished Claude Code session would lose work. It only reports. It refuses the current session, and an id with no transcript or several.
-
-A file the session wrote is safe when it is `tracked`, `ignored`, `untracked` or `outside` the repository. It is at risk when it is `tracked-missing`, `missing`, `outside-missing` or `unresolved`. A turn's text is at risk when it is `transcript-only`.
-
-The skill drops throwaway helpers and status-only turns with a reason, and keeps plans, notes and decisions. It ends with `Safe to delete.` or `Deleting it would lose:` and the items.
-
-A cleanup flag also names background commands and servers never seen ending, worktrees and branches never removed, and a missing `git status --ignored`.
-
 ## Repeated steps
 
-`session-review all [sessions folder or transcript files]` lists steps many sessions repeated and writes nothing. In a Git work tree it finds Claude Code sessions (removed worktrees included) and Codex rollouts for the repository. It skips the running session.
+`session-review all [sessions folder or transcript files]` lists steps many sessions repeated and writes nothing. In a Git work tree it auto-discovers Claude Code sessions (removed worktrees included), Codex rollouts, and Antigravity transcripts under `<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl` that reference the repository. It skips the running session on all three hosts.
 
 A step matches by text after normalization. It is kept when it appears in at least 3 sessions (2 to 20), at most 10 per kind (1 to 30). The kinds are:
 
@@ -218,10 +203,6 @@ It proposes nothing when a step needed judgement or the map names it. Otherwise 
 - A path hint, for a repeated lookup.
 
 A prompt repeated across repositories, a step for CI or a schedule, and a mistake a machine could catch are reported, never written. It applies only what you approve and commits nothing unless asked.
-
-On Claude Code the pass also runs `session-tools.js`. Claude Code records the tool definitions and skill descriptions it sent each session. The script lists each one that at least 3 sessions were sent and none called, largest first, with its size in characters. A typed slash command and a subagent's call count as use. Tools of a tool server are counted, not listed.
-
-It prints the lines you could paste into your own Claude Code settings: `permissions.deny` for tools, and `skillOverrides` with `name-only` for skills. Anneal never writes a settings file.
 
 ## Documentation
 
@@ -309,36 +290,17 @@ It never writes to the folder, and refuses one without `MEMORY.md`.
 
 ## Hooks
 
-None of the hooks uses a model. The safety hook and instruction guard run on all three hosts. The session-start line has no Antigravity hook.
+None of the hooks uses a model. The instruction guard runs on all three hosts. The session-start line runs on Claude Code and Codex.
 
-The guard watches `Write`, `Edit`, `MultiEdit` and `apply_patch` on Claude Code and Codex. On Antigravity it watches `write_to_file`, `replace_file_content`, `multi_replace_file_content`, `write_file` and `edit_file`. Antigravity CLI sends `write_file` for a created file and `edit_file` for an edit. The refusal on those two names is checked by tests, not by a live session.
-
-### Safety hook
-
-On a branch named `anneal/<YYYY-MM-DD>`, or a set-aside branch of it, the hook refuses commands that would discard the migration's commits or working tree:
-
-- `reset --hard` and `clean -f`.
-- Forced `checkout` or `switch`.
-- `push --force` or a `+` refspec (`--force-with-lease` is allowed).
-- `branch -D`.
-- Forced moves onto the branch.
-- `update-ref` or `push .` to it.
-
-It also refuses commands that rewrite those commits: `commit --amend`, `rebase` except `--abort` and `--quit`, and `reflog expire`. It refuses commits or merges that skip the Git hooks: `--no-verify`, `-n` and `-c core.hooksPath`. A commit message containing `-n` or `--no-verify` is refused, so reword it.
-
-On any other branch it asks before a command deletes, overwrites or moves a migration branch holding commits the checked-out branch lacks.
-
-Codex's documentation says it parses the question but does not support it. There the hook refuses and you run the command yourself outside the session. Antigravity's documentation lists the question as a prompt. Neither answer has been observed live.
-
-The hook matches command text, so git run through a variable escapes it.
+The guard watches `Write`, `Edit`, `MultiEdit` and `apply_patch` on Claude Code and Codex. On Antigravity it watches `write_to_file`, `replace_file_content`, `multi_replace_file_content`, `write_file` and `edit_file`.
 
 ### Instruction guard
 
-In every session the guard refuses a file-tool write that puts invisible characters into a file agents load as instructions. It gives the audit finding's files and exceptions. To write about such a character, write its code point as text.
+In every session the guard refuses a file-tool write that puts invisible characters into a file agents load as instructions. It uses the audit finding's files and exemptions. To write about such a character, write its code point as text.
 
-It does not see writes through a shell, such as `Set-Content` or a here-document. It refuses a byte order mark in an edit or patch even at the start of the file.
+On all three hosts, edit tools inspect only the newly written replacement text (`new_string`, `+` lines of `apply_patch`, `Replacement` / `Edits[].Replacement`, `ReplacementContent` / `ReplacementChunks[].ReplacementContent`), so removing an existing invisible character from an instruction file is allowed.
 
-On Antigravity it reads every text argument, so an edit is refused when the text it replaces already holds such characters. Which arguments hold the new text is unchecked. A live refusal is unverified on every host.
+It does not see writes through a shell, such as `Set-Content` or a here-document. It refuses a byte order mark in an edit, append or patch even at the start of the file.
 
 ### Session-start line
 
@@ -358,13 +320,13 @@ Besides `--root` and `--json` where a script prints JSON:
 
 | Script | Options |
 | --- | --- |
-| `overview.js` | `--no-sessions` (the skill's `no-sessions`) |
+| `anneal.js` | `doctor` (default), `layout`, `refs`, `docs`, `maintain`, `docs-index`, `sessions`, `repeats`, `draft-check`; `--jsonl`, `--only`, `--skip`, `--fail-on`, `--global`, `--memory`, `--transcripts`, `--store`, `--exclude`, `--allow`, `--no-code-spans` |
+| `refs-check.js` | `--exclude <regex>`, `--allow <regex>`, `--no-code-spans` |
+| `overview.js` | `--no-sessions`, `--claude-home`, `--codex-home`, `--antigravity-home` |
 | `audit.js` | `--global <file>` (repeatable; replaces your global files) and `--memory <file>` |
-| `session-evidence.js` | `--before-line <line>`, `--before <time>` and `--limit <n>` (6; 30 at most) |
-| `session-closeout.js` | `--session-id` or `--session-file` |
-| `session-repeats.js` | `--sessions-dir`, `--session-file`, `--also-root`, `--min-sessions <2-20>` (3) and `--limit <1-30>` (10) |
-| `session-tools.js` | `--sessions-dir`, `--session-file`, `--min-sessions <1-20>` (3) and `--limit <1-30>` (10) |
-| `session-draft-check.js` | a file path, or the draft on standard input; it takes neither `--root` nor `--json` and always prints JSON |
+| `session-evidence.js` | `--host claude\|codex\|antigravity`, `--session-id`, `--session-file`, `--claude-home`, `--codex-home`, `--antigravity-home`, `--before-line <line>`, `--before <time>` and `--limit <n>` (6; 30 at most) |
+| `session-repeats.js` | `--sessions-dir`, `--session-file`, `--also-root`, `--claude-home`, `--codex-home`, `--antigravity-home`, `--min-sessions <2-20>` (3) and `--limit <1-30>` (10) |
+| `session-draft-check.js` | `--file <path>`, `<path>`, or `--text <string>` (stdin optional); always prints JSON |
 | `docs-check.js` | `--index` |
 | `docs-maintenance.js` | `--store`, `--transcripts` and `--memory` (repeatable) |
 | `readme-check.js` | `--tier` |

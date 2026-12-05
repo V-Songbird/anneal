@@ -90,4 +90,21 @@ describe("session-draft-check", () => {
     assert.strictEqual(done.status, 2);
     assert.strictEqual(done.stdout, "");
   });
+
+  test("supports --file and --text directly without manual stdin piping", () => {
+    const cleanFile = path.join(dir, "clean-draft.md");
+    fs.writeFileSync(cleanFile, "Run `npm run check` from the repository root.\n", "utf8");
+    const byFile = spawnSync(process.execPath, ["--require", withHome, CHECK, "--file", cleanFile], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    assert.strictEqual(byFile.status, 0, byFile.stderr);
+    assert.deepStrictEqual(JSON.parse(byFile.stdout), { clean: true, hits: [] });
+
+    const byTextClean = spawnSync(process.execPath, ["--require", withHome, CHECK, "--text", "Use `node --test`."], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    assert.strictEqual(byTextClean.status, 0, byTextClean.stderr);
+    assert.deepStrictEqual(JSON.parse(byTextClean.stdout), { clean: true, hits: [] });
+
+    const byTextDirty = spawnSync(process.execPath, ["--require", withHome, CHECK, "--text", `api_key: abcd1234wxyz`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    assert.strictEqual(byTextDirty.status, 1);
+    assert.deepStrictEqual(JSON.parse(byTextDirty.stdout), { clean: false, hits: [{ line: 1, column: 10, length: 12, kind: "secret" }] });
+    assert.ok(!byTextDirty.stdout.includes("abcd1234wxyz"));
+  });
 });

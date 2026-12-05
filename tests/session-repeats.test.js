@@ -28,11 +28,11 @@ const git = (dir, ...args) => execFileSync("git", [
 
 // The script never reads this run's own session, nor a host home the test did not hand it.
 const ENV = { ...process.env };
-for (const name of ["CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_CONFIG_DIR", "CODEX_HOME"]) delete ENV[name];
+for (const name of ["CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ANTIGRAVITY_HOME", "ANTIGRAVITY_APP_DATA_DIR", "ANTIGRAVITY_CONVERSATION_ID", "AGY_CONVERSATION_ID"]) delete ENV[name];
 const EMPTY = tempDir();
 
 function run(args, env = {}) {
-  return spawnSync(process.execPath, [CLI, "--claude-home", EMPTY, "--codex-home", EMPTY, ...args], { encoding: "utf8", env: { ...ENV, ...env } });
+  return spawnSync(process.execPath, [CLI, "--claude-home", EMPTY, "--codex-home", EMPTY, "--antigravity-home", EMPTY, ...args], { encoding: "utf8", env: { ...ENV, ...env } });
 }
 
 function repeats(args, env) {
@@ -75,7 +75,7 @@ describe("which sessions count", () => {
     for (const index of [0, 1, 2]) claude(three, root, index, ["npm test"]);
     const out = repeats(["--root", root, "--sessions-dir", three]);
     assert.deepStrictEqual(commands(out), [["npm test", 3]]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 3, codex: 0, subagentTranscripts: 0 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 3, codex: 0, antigravity: 0, subagentTranscripts: 0 });
     assert.deepStrictEqual(out.dates, { first: at(1), last: at(1) });
     assert.strictEqual(out.findings.commands[0].occurrences, 3);
     assert.strictEqual(out.findings.commands[0].examples.length, 3);
@@ -131,7 +131,7 @@ describe("which sessions count", () => {
       { ...use("s1", "Bash", { command: "npm test" }, 2), ...agent }, { ...result("s1", "ok", 3), ...agent },
     ], { dir: path.join(dir, path.basename(parent, ".jsonl"), "subagents", "workflows", "w1"), name: "agent-a1.jsonl" });
     const out = repeats(["--root", root, "--sessions-dir", dir]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 3, codex: 0, subagentTranscripts: 1 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 3, codex: 0, antigravity: 0, subagentTranscripts: 1 });
     assert.deepStrictEqual(commands(out), [["npm test", 3]]);
     assert.strictEqual(out.findings.commands[0].inSubagents, 1);
     assert.deepStrictEqual(out.findings.prompts, [], "a subagent's task is no owner prompt");
@@ -147,7 +147,7 @@ describe("which sessions count", () => {
     transcript([{ ...use("s1", "Bash", { command: "npm test" }, 2), ...agent }, { ...result("s1", "ok", 3), ...agent }],
       { dir: path.join(dir, ids[2], "subagents"), name: "agent-a1.jsonl" });
     const out = repeats(["--root", root, "--sessions-dir", dir, "--min-sessions", "2"]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 0, subagentTranscripts: 0 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 0, antigravity: 0, subagentTranscripts: 0 });
     assert.deepStrictEqual(out.findings.commands.map((finding) => [finding.step, finding.sessions, finding.inSubagents]), [["npm test", 2, 0]]);
     assert.deepStrictEqual(out.skipped.map((skip) => [path.basename(skip.sessionFile), skip.reason]), [[path.basename(broken), "unreadable"]]);
     // With only that session, nothing is read.
@@ -167,7 +167,7 @@ describe("which sessions count", () => {
     transcript([...first, { ...human("Now the status.", 10), cwd: root, uuid: "r4" }, { ...use("b1", "Bash", { command: "git status" }, 11), uuid: "r5" },
       { ...result("b1", "ok", 12), uuid: "r6" }], { dir, name: `${ids[1]}.jsonl` });
     const out = repeats(["--root", root, "--sessions-dir", dir, "--min-sessions", "2"]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 0, subagentTranscripts: 0 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 0, antigravity: 0, subagentTranscripts: 0 });
     assert.deepStrictEqual([out.findings.commands, out.findings.prompts], [[], []]);
     // A session of its own that runs the same command and types the same prompt still counts.
     claude(dir, root, 2, ["npm test"], { prompt: "Run the checks." });
@@ -200,7 +200,7 @@ describe("which sessions count", () => {
       "--min-sessions", "2"], { encoding: "utf8", env: ENV });
     assert.strictEqual(ran.status, 0, ran.stderr);
     const out = JSON.parse(ran.stdout);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 1, subagentTranscripts: 0 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 2, codex: 1, antigravity: 0, subagentTranscripts: 0 });
     assert.deepStrictEqual(commands(out), [["npm test", 3]]);
   });
 });
@@ -493,7 +493,7 @@ describe("Codex rollouts", () => {
       ], { dir, name: `rollout-2026-01-01T00-00-0${index}-${ids[index]}.jsonl` });
     }
     const out = repeats(["--root", root, "--sessions-dir", dir]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 0, codex: 3, subagentTranscripts: 0 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 0, codex: 3, antigravity: 0, subagentTranscripts: 0 });
     assert.deepStrictEqual(commands(out), [["npm test", 3]]);
     assert.deepStrictEqual(out.findings.prompts.map((finding) => [finding.step, finding.occurrences]), [["run the checks", 3]]);
   });
@@ -533,13 +533,13 @@ describe("Codex rollouts", () => {
     transcript(fork("thread-a", "thread-p", 8), { dir, name: name(2) });
     transcript(fork("thread-b", "thread-a"), { dir, name: name(3) });
     const out = repeats(["--root", root, "--sessions-dir", dir, "--min-sessions", "2"]);
-    assert.deepStrictEqual(out.sessionsRead, { claude: 0, codex: 2, subagentTranscripts: 2 });
+    assert.deepStrictEqual(out.sessionsRead, { claude: 0, codex: 2, antigravity: 0, subagentTranscripts: 2 });
     // The second fork's copy of the first fork's call carries that call's id, and counts once.
     assert.deepStrictEqual(out.findings.commands.map((finding) => [finding.step, finding.sessions, finding.inSubagents]), [["npm test", 2, 2]]);
     assert.deepStrictEqual(out.findings.prompts.map((finding) => [finding.step, finding.sessions, finding.occurrences]), [["fix the checkout", 2, 2]]);
     // Forks whose thread is not read share one session of their own.
     const forks = repeats(["--root", root, "--session-file", path.join(dir, name(2)), "--session-file", path.join(dir, name(3)), "--min-sessions", "2"]);
-    assert.deepStrictEqual(forks.sessionsRead, { claude: 0, codex: 0, subagentTranscripts: 2 });
+    assert.deepStrictEqual(forks.sessionsRead, { claude: 0, codex: 0, antigravity: 0, subagentTranscripts: 2 });
     assert.deepStrictEqual([forks.findings.commands, forks.findings.prompts], [[], []]);
   });
 });

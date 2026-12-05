@@ -42,11 +42,11 @@ function repo() {
 // empty one.
 const HOME = temp("anneal-overview-user-");
 const ENV = { ...process.env, HOME, USERPROFILE: HOME };
-for (const name of ["CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "CLAUDE_PROJECT_DIR"]) delete ENV[name];
+for (const name of ["CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "ANTIGRAVITY_CONVERSATION_ID", "AGY_CONVERSATION_ID", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ANTIGRAVITY_HOME", "ANTIGRAVITY_APP_DATA_DIR", "CLAUDE_PROJECT_DIR"]) delete ENV[name];
 
 function run(args) {
   const empty = temp("anneal-overview-home-");
-  return spawnSync(process.execPath, [CLI, ...args, "--claude-home", empty, "--codex-home", empty], { encoding: "utf8", env: ENV });
+  return spawnSync(process.execPath, [CLI, ...args, "--claude-home", empty, "--codex-home", empty, "--antigravity-home", empty], { encoding: "utf8", env: ENV });
 }
 
 test("each part names its skill, what its script found and what to run next", () => {

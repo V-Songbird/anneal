@@ -41,15 +41,12 @@ skills/                  # overview, repo-layout, repo-docs and session-review
     ├── agents/          # Codex display name and default prompt
     ├── assets/          # the skill's icon
     └── references/      # reference files loaded by the skill
-agents/
-└── mapper.md            # the read-only layout surveyor the repo-layout skill starts
 hooks/
 ├── hooks.json           # Claude Code hook wiring
 ├── codex-hooks.json     # Codex hook wiring
-├── safety-guard.js      # the Git guard
-├── instruction-guard.js # the instruction guard
+├── instruction-guard.js # the 3-host instruction guard (hidden characters)
 └── session-start-records.js
-scripts/                 # the audit, documentation, README and session-evidence scripts
+scripts/                 # unified doctor CLI (anneal.js), refs-check, audit, docs, README and 3-host session evidence
 └── git-hooks/           # the commit gates, shared with the other Foundry plugins
 templates/               # the documentation rule and ignore rules `repo-docs adopt` writes
 evals/                   # eval cases for `claude plugin eval`, with their fixtures and graders

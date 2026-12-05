@@ -19,35 +19,59 @@ const { HIDDEN_CHARACTERS } = require("../scripts/audit.js");
 const MAP_NAMES = ["claude.md", "agents.md", "gemini.md"];
 const INSTRUCTION_DIRS = [".agents/", ".claude/", ".cursor/rules/", ".gemini/"];
 const PATCH_HEADER = /^\s*\*\*\*\s+(?:(Add|Update|Delete)\s+File|Move to):\s*(.+?)\s*$/;
-const ANTIGRAVITY_TOOLS = new Set(["write_to_file", "replace_file_content", "multi_replace_file_content", "write_file", "edit_file"]);
-const WHOLE_FILE_TOOLS = new Set(["write_to_file", "write_file"]);
-const PATH_ARGS = new Set(["TargetFile", "AbsolutePath", "Path"]);
 
 const withoutBom = (text) => (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
-const strings = (value) => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []);
+
+// New text only for each Antigravity file tool: never inspect Target or TargetContent,
+// so removing an invisible character from an instruction file is allowed.
+function antigravityWrite(call) {
+  const name = call.name;
+  const args = call.args || {};
+  const file = args.AbsolutePath ?? args.TargetFile ?? args.Path;
+  if (name === "write_file") {
+    const content = String(args.Content ?? "");
+    return [[file, args.Append === true ? content : withoutBom(content)]];
+  }
+  if (name === "write_to_file") return [[file, withoutBom(String(args.CodeContent ?? ""))]];
+  if (name === "edit_file") {
+    const parts = [];
+    if (Array.isArray(args.Edits)) {
+      for (const edit of args.Edits) parts.push(String(edit?.Replacement ?? ""));
+    }
+    if (typeof args.Replacement === "string") parts.push(args.Replacement);
+    return [[file, parts.join("\n")]];
+  }
+  if (name === "replace_file_content") {
+    if (Array.isArray(args.ReplacementChunks)) {
+      return [[file, args.ReplacementChunks.map((chunk) => String(chunk?.ReplacementContent ?? "")).join("\n")]];
+    }
+    return [[file, String(args.ReplacementContent ?? "")]];
+  }
+  if (name === "multi_replace_file_content") {
+    const chunks = Array.isArray(args.ReplacementChunks) ? args.ReplacementChunks : [];
+    return [[file, chunks.map((chunk) => String(chunk?.ReplacementContent ?? "")).join("\n")]];
+  }
+  return [];
+}
 
 // [file, text] for each file one call writes, with the text it adds. A whole-file
 // write drops a leading byte order mark, as the audit does.
 function writes(host, data) {
-  if (host === "antigravity") {
-    const call = data.toolCall || {};
-    const args = call.args || {};
-    if (!ANTIGRAVITY_TOOLS.has(call.name)) return [];
-    const text = Object.entries(args).filter(([key]) => !PATH_ARGS.has(key)).flatMap(([, value]) => strings(value)).join("\n");
-    return [[args.AbsolutePath ?? args.TargetFile ?? args.Path, WHOLE_FILE_TOOLS.has(call.name) ? withoutBom(text) : text]];
-  }
+  if (host === "antigravity") return antigravityWrite(data.toolCall || {});
   const input = data.tool_input || {};
   if (data.tool_name === "Write") return [[input.file_path, withoutBom(String(input.content ?? ""))]];
   if (data.tool_name === "Edit") return [[input.file_path, String(input.new_string ?? "")]];
   if (data.tool_name === "MultiEdit") {
     return [[input.file_path, (Array.isArray(input.edits) ? input.edits : []).map((edit) => String(edit?.new_string ?? "")).join("\n")]];
   }
-  if (data.tool_name !== "apply_patch" || typeof input.command !== "string") return [];
+  if (data.tool_name !== "apply_patch") return [];
+  const patch = [input.command, input.input, input.patch, input.content].find((value) => typeof value === "string");
+  if (typeof patch !== "string") return [];
   // Inside an Update File section a line that starts with a space is context,
   // even when the text after that space reads like a header.
   const out = [];
   let updating = false;
-  for (const line of input.command.split("\n").map((each) => each.replace(/\r$/, ""))) {
+  for (const line of patch.split("\n").map((each) => each.replace(/\r$/, ""))) {
     const header = updating && line.startsWith(" ") ? null : PATCH_HEADER.exec(line);
     if (header) {
       out.push([header[2], ""]);
@@ -59,7 +83,8 @@ function writes(host, data) {
 
 function cwdOf(host, data) {
   if (host !== "antigravity") return data.cwd || process.cwd();
-  return Array.isArray(data.workspacePaths) && data.workspacePaths[0] ? data.workspacePaths[0] : process.cwd();
+  if (Array.isArray(data.workspacePaths) && data.workspacePaths[0]) return data.workspacePaths[0];
+  return typeof data.cwd === "string" && data.cwd ? data.cwd : process.cwd();
 }
 
 // The path under the nearest repository root that holds the file, or under the

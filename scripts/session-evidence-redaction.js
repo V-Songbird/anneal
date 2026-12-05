@@ -269,7 +269,8 @@ function directory(value) {
 
 // A record's timestamp is copied as an excerpt, so a malformed record cannot inflate the evidence.
 function timeOf(row) {
-  return row.timestamp ? excerpt(row.timestamp, 120) : null;
+  const stamp = row.timestamp || row.created_at;
+  return stamp ? excerpt(stamp, 120) : null;
 }
 
 module.exports = { HOME, bounded, cut, directory, draftHits, excerpt, failureExcerpt, redact, timeOf };

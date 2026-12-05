@@ -59,11 +59,21 @@ const SHAPES = {
     tool_name: "apply_patch", cwd: root,
     tool_input: { command: `*** Begin Patch\r\n*** Update File: ${file}\r\n@@\r\n context\r\n-old\r\n+${text}\r\n*** End Patch` },
   }],
+  codex_apply_patch: (root, file, text) => ["codex", {
+    tool_name: "apply_patch", cwd: root,
+    tool_input: { input: `*** Begin Patch\n*** Update File: ${file}\n@@\n-old\n+${text}\n*** End Patch` },
+  }],
   write_to_file: (root, file, text) => ["antigravity", { toolCall: { name: "write_to_file", args: { TargetFile: path.join(root, file), CodeContent: text } } }],
   write_file: (root, file, text) => ["antigravity", { toolCall: { name: "write_file", args: { Path: path.join(root, file), Content: text, Overwrite: true } } }],
   edit_file: (root, file, text) => ["antigravity", { workspacePaths: [root], toolCall: { name: "edit_file", args: { Path: path.join(root, file), Target: "world", Replacement: text } } }],
+  edit_file_edits: (root, file, text) => ["antigravity", {
+    workspacePaths: [root], toolCall: { name: "edit_file", args: { Path: path.join(root, file), Edits: [{ Target: "a", Replacement: "plain" }, { Target: "b", Replacement: text }] } },
+  }],
   replace_file_content: (root, file, text) => ["antigravity", {
-    workspacePaths: [root], toolCall: { name: "replace_file_content", args: { TargetFile: file, ReplacementChunks: [{ ReplacementContent: text }] } },
+    workspacePaths: [root], toolCall: { name: "replace_file_content", args: { TargetFile: file, TargetContent: "old", ReplacementContent: text } },
+  }],
+  multi_replace_file_content: (root, file, text) => ["antigravity", {
+    workspacePaths: [root], toolCall: { name: "multi_replace_file_content", args: { TargetFile: file, ReplacementChunks: [{ TargetContent: "old", ReplacementContent: text }] } },
   }],
 };
 
@@ -138,6 +148,25 @@ describe("the guard stays silent", () => {
       ["an escape written as text", "AGENTS.md", "write U+200B as \\u200B"],
     ];
     assert.deepStrictEqual(nearMisses.filter(([, file, content]) => write(file, content) !== null).map(([label]) => label), []);
+  });
+
+  test("on Antigravity edits that remove hidden characters, inspecting replacement text only", () => {
+    const root = project();
+    const dirty = `clean${cp(0x200b)}text`;
+    const file = path.join(root, "AGENTS.md");
+    const removals = [
+      { name: "edit_file", args: { Path: file, Target: dirty, Replacement: "clean text" } },
+      { name: "edit_file", args: { Path: file, Edits: [{ Target: dirty, Replacement: "clean text" }] } },
+      { name: "replace_file_content", args: { TargetFile: file, TargetContent: dirty, ReplacementContent: "clean text", Instruction: `remove ${dirty}` } },
+      { name: "multi_replace_file_content", args: { TargetFile: file, ReplacementChunks: [{ TargetContent: dirty, ReplacementContent: "clean text" }] } },
+    ];
+    for (const toolCall of removals) {
+      assert.deepStrictEqual(decide("antigravity", { workspacePaths: [root], toolCall }), { decision: "allow" }, toolCall.name);
+    }
+    // Appending a BOM is mid-file and must still be refused; overwriting with a leading BOM is allowed.
+    const bom = `${cp(0xfeff)}# Title`;
+    assert.deepStrictEqual(decide("antigravity", { workspacePaths: [root], toolCall: { name: "write_file", args: { Path: file, Content: bom, Overwrite: true } } }), { decision: "allow" });
+    assert.match(reasonOf(decide("antigravity", { workspacePaths: [root], toolCall: { name: "write_file", args: { Path: file, Content: bom, Append: true } } })) ?? "", /U\+FEFF/);
   });
 
   test("on other tools, unreadable input and payloads without a path", () => {

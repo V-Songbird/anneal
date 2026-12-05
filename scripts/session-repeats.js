@@ -16,11 +16,19 @@ const { HOME, cut, directory, excerpt, redact } = require("./session-evidence-re
 const { records } = require("./session-evidence-records.js");
 const { analyzeClaude } = require("./session-evidence-claude.js");
 const { CODEX_SHELL_TOOLS, analyzeCodex } = require("./session-evidence-codex.js");
+const {
+  ANTIGRAVITY_SHELL_TOOLS,
+  analyzeAntigravity,
+  antigravityHome,
+  conversationIdFromPath,
+  discoverAntigravity,
+} = require("./session-evidence-antigravity.js");
 const { detectHost } = require("./session-evidence.js");
 
 const WINDOWS = process.platform === "win32";
 const SHELL_TOOLS = new Set(["Bash", "PowerShell"]);
 const LOOKUP_TOOLS = new Set(["Read", "NotebookRead", "Grep", "Glob", "LS"]);
+const ANTIGRAVITY_LOOKUP_TOOLS = new Set(["read_file", "view_file", "grep_search", "find_by_name", "list_dir"]);
 const MAP_FILES = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"];
 const KINDS = ["commands", "sequences", "lookups", "prompts"];
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
@@ -44,7 +52,7 @@ const NAVIGATION_PER_TRANSCRIPT = 30;
 const NO_CHANGE = new Set(["none", "transient"]);
 
 const USAGE = "usage: session-repeats.js --root <repository> [--sessions-dir <dir>]... [--session-file <file>]... [--also-root <repository>]...\n"
-  + "       [--claude-home <dir>] [--codex-home <dir>] [--min-sessions <2-20>] [--limit <1-30>]\n";
+  + "       [--claude-home <dir>] [--codex-home <dir>] [--antigravity-home <dir>] [--min-sessions <2-20>] [--limit <1-30>]\n";
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const slashes = (text) => text.replace(/\\/g, "/");
@@ -92,7 +100,8 @@ const subagentsOf = (file) => walk(path.join(path.dirname(file), path.basename(f
   .filter((name) => /^agent-.*\.jsonl$/.test(path.basename(name))).sort();
 
 // The sessions that ran in a repository: Claude Code project folders whose key is one of its paths, or a Claude Code
-// worktree under one of them, and Codex rollouts whose first session_meta names one of its paths as cwd.
+// worktree under one of them, Codex rollouts whose first session_meta names one of its paths as cwd, and Antigravity
+// transcripts under <appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl referencing one of its paths.
 function discover(paths, homes) {
   const keys = paths.map(projectKey);
   const match = (name) => keys.some((key) => (WINDOWS ? name.toLowerCase() : name) === (WINDOWS ? key.toLowerCase() : key)
@@ -103,7 +112,8 @@ function discover(paths, homes) {
     const cwd = file.endsWith(".jsonl") ? rolloutMeta(file).cwd : null;
     return typeof cwd === "string" && paths.some((dir) => same(path.resolve(cwd), dir));
   }) : [];
-  return [...claude, ...codex.sort()];
+  const antigravity = homes.antigravity ? discoverAntigravity(paths, homes.antigravity) : [];
+  return [...claude, ...codex.sort(), ...antigravity];
 }
 
 // A Codex rollout's first session_meta payload, or {} when it has none.
@@ -217,8 +227,17 @@ function stepOf(call, host, normalize) {
     if (call.path === null) return null;
     return { kind: "lookups", key: `${call.tool === "LS" ? "LS" : "read"} ${where(call.path)}` };
   }
+  if (host === "antigravity" && ANTIGRAVITY_LOOKUP_TOOLS.has(call.tool)) {
+    if (call.tool === "grep_search" || call.tool === "find_by_name") {
+      const pattern = argument(call.commandOrArguments, "Query") ?? argument(call.commandOrArguments, "Pattern");
+      return pattern === null ? null : { kind: "lookups", key: `${call.tool} ${normalize(pattern)}` };
+    }
+    if (call.path === null) return null;
+    return { kind: "lookups", key: `${call.tool === "list_dir" ? "LS" : "read"} ${where(call.path)}` };
+  }
   const command = host === "claude" ? (SHELL_TOOLS.has(call.tool) ? call.commandOrArguments : null)
-    : CODEX_SHELL_TOOLS.has(call.tool) ? codexCommand(call.commandOrArguments) : null;
+    : host === "antigravity" ? (ANTIGRAVITY_SHELL_TOOLS.has(call.tool) ? call.commandOrArguments : null)
+      : CODEX_SHELL_TOOLS.has(call.tool) ? codexCommand(call.commandOrArguments) : null;
   if (typeof command !== "string" || !command.trim()) return null;
   if (call.operation === "read" && call.path !== null) return { kind: "lookups", key: `read ${where(call.path)}` };
   const workdir = host === "codex" ? argument(call.commandOrArguments, "workdir") : null;
@@ -322,8 +341,11 @@ function projectScript(command, scripts, byName = true) {
 
 function parse(argv) {
   const repeatable = new Set(["--sessions-dir", "--session-file", "--also-root"]);
-  const options = { "--sessions-dir": [], "--session-file": [], "--also-root": [], "--root": null, "--claude-home": null, "--codex-home": null,
-    "--min-sessions": "3", "--limit": "10" };
+  const options = {
+    "--sessions-dir": [], "--session-file": [], "--also-root": [], "--root": null,
+    "--claude-home": null, "--codex-home": null, "--antigravity-home": null,
+    "--min-sessions": "3", "--limit": "10",
+  };
   const args = argv.slice(2);
   for (let i = 0; i < args.length; i += 2) {
     if (!(args[i] in options) || i + 1 >= args.length) return null;
@@ -343,6 +365,7 @@ function main(argv, env = process.env) {
   const homes = {
     claude: options["--claude-home"] || env.CLAUDE_CONFIG_DIR || (HOME ? path.join(HOME, ".claude") : null),
     codex: options["--codex-home"] || env.CODEX_HOME || (HOME ? path.join(HOME, ".codex") : null),
+    antigravity: options["--antigravity-home"] || antigravityHome(env),
   };
   const root = path.resolve(options["--root"]);
   const repositories = [{ root, paths: repositoryPaths(root), own: true }];
@@ -353,7 +376,11 @@ function main(argv, env = process.env) {
   // The files to read, each with the repository it belongs to. Named files and folders replace discovery.
   const named = options["--session-file"].length || options["--sessions-dir"].length;
   const searched = named ? [...options["--session-file"], ...options["--sessions-dir"]].map((item) => directory(path.resolve(item)))
-    : [`${directory(path.join(homes.claude || "", "projects"))} (Claude Code)`, `${directory(path.join(homes.codex || "", "sessions"))} (Codex)`];
+    : [
+      `${directory(path.join(homes.claude || "", "projects"))} (Claude Code)`,
+      `${directory(path.join(homes.codex || "", "sessions"))} (Codex)`,
+      `${directory(path.join(homes.antigravity || "", "brain"))} (Antigravity)`,
+    ];
   const sessions = [];
   const seen = new Set();
   const add = (file, repository) => {
@@ -370,7 +397,7 @@ function main(argv, env = process.env) {
   }
   for (const repository of repositories.slice(named ? 1 : repositories.length)) for (const file of discover(repository.paths, homes)) add(file, repository);
 
-  const running = [env.CLAUDE_CODE_SESSION_ID, env.CODEX_THREAD_ID].filter(Boolean);
+  const running = [env.CLAUDE_CODE_SESSION_ID, env.CODEX_THREAD_ID, env.ANTIGRAVITY_CONVERSATION_ID, env.AGY_CONVERSATION_ID].filter(Boolean);
   const normalize = normalizer(repositories[0].paths);
   // A script's text and what the map names are normalized as a step is, so that they compare with its key.
   const scripts = Object.fromEntries(Object.entries(scriptsOf(root)).map(([key, text]) => [key, typeof text === "string" ? normalize(text) : null]));
@@ -384,7 +411,7 @@ function main(argv, env = process.env) {
   const navigationCounts = {};
   const navigated = new Set();
   const skipped = [];
-  const read = { claude: 0, codex: 0, subagentTranscripts: 0 };
+  const read = { claude: 0, codex: 0, antigravity: 0, subagentTranscripts: 0 };
   // The earliest and the latest typed prompt of the sessions read, as their records time them.
   const dates = { first: null, last: null };
   let cutSteps = 0;
@@ -460,11 +487,12 @@ function main(argv, env = process.env) {
 
   for (const { key: session, file, repository, host, forks } of groups) {
     const name = file === null ? "" : path.basename(file, ".jsonl");
-    if (running.some((id) => name === id || name.endsWith(`-${id}`))) {
+    const convId = file === null ? null : conversationIdFromPath(file);
+    if (running.some((id) => name === id || name.endsWith(`-${id}`) || (convId !== null && convId === id))) {
       skipped.push({ sessionFile: directory(file), reason: "running-session" });
       continue;
     }
-    const agents = host === "claude" ? subagentsOf(file) : forks;
+    const agents = host === "claude" ? subagentsOf(file) : host === "codex" ? forks : [];
     const transcripts = [...(file === null ? [] : [{ file, subagent: false }]), ...agents.map((agent) => ({ file: agent, subagent: true }))];
     const steps = [];
     let prompts = [];
@@ -482,7 +510,8 @@ function main(argv, env = process.env) {
       let result;
       try {
         result = host === "codex" ? analyzeCodex(transcript.file, Number.MAX_SAFE_INTEGER, NAVIGATION_PER_TRANSCRIPT, hooks)
-          : analyzeClaude(transcript.file, Number.MAX_SAFE_INTEGER, NAVIGATION_PER_TRANSCRIPT, hooks);
+          : host === "antigravity" ? analyzeAntigravity(transcript.file, Number.MAX_SAFE_INTEGER, NAVIGATION_PER_TRANSCRIPT, hooks)
+            : analyzeClaude(transcript.file, Number.MAX_SAFE_INTEGER, NAVIGATION_PER_TRANSCRIPT, hooks);
       } catch (error) {
         // A session whose main transcript cannot be read is not counted, nor are its subagent transcripts.
         skipped.push({ sessionFile: directory(transcript.file), reason: "unreadable", message: excerpt(error.message, 240) });
@@ -571,7 +600,7 @@ function main(argv, env = process.env) {
       }
     }
   }
-  if (!read.claude && !read.codex && !read.subagentTranscripts) {
+  if (!read.claude && !read.codex && !read.antigravity && !read.subagentTranscripts) {
     return fail(`session-repeats.js: no session found to read. Searched: ${searched.join(", ")}. Supply --session-file or --sessions-dir.\n`, 2);
   }
 
@@ -628,8 +657,8 @@ function main(argv, env = process.env) {
     limits: "Matches are text equality after normalization: whitespace, repository paths, ids and temporary paths. A step is listed, "
       + "not judged: whether it needed judgement is for the reviewer. A navigation finding is the session evidence's candidate "
       + `seen in several sessions: its cause is a hypothesis, each transcript gives at most ${NAVIGATION_PER_TRANSCRIPT} candidates, and one of `
-      + "scope none or transient is counted in navigationCounts and never listed. Antigravity has no known transcript location, so its sessions "
-      + "are read only from files handed in. Redaction is best effort. Subagent transcripts, and forked Codex "
+      + "scope none or transient is counted in navigationCounts and never listed. Antigravity sessions are discovered under "
+      + "<appDataDir>/brain/<id>/.system_generated/logs/transcript.jsonl by repository path match. Redaction is best effort. Subagent transcripts, and forked Codex "
       + "rollouts, count toward their parent session, and their prompts are not counted. A Claude Code record another transcript "
       + "already holds, as a resumed session copies them, counts once, toward the first session read. "
       + "Other repositories contribute only to prompts.",

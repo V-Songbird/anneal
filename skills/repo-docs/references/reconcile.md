@@ -22,13 +22,19 @@ Build a compact finding ledger as you go: location, claim or defect, source of t
 
 ## 2. Reuse the specialist passes
 
-**Repository navigation.** Read [repo-layout](../../repo-layout/SKILL.md) and run its audit-only steps once, using this plugin's script:
+**Unified Repo Readiness Doctor (layout, links/anchors/paths/`related_files`, docs policy, and drift).** Run Anneal's unified headless doctor once:
 
 ```text
-node "<plugin root>/scripts/audit.js" --root "<project root>" --json
+node "<plugin root>/scripts/anneal.js" doctor --root "<project root>" --json
 ```
 
-Use the findings as candidates, and read [the conventions](../../repo-layout/references/conventions.md) for the ones that matter. The audit's `observations` carry no severity: what each map file and its imports name, which packages the map already routes to, how long documents are reached, and which findings a package boundary, a framework path, a fixture or an unbuilt `dist/` folder explains. They are the starting evidence for task routes in step 3, not defects to fix. Record legitimate framework paths and project-policy exceptions. This reconciliation never enters the migration, branching or commit steps; code moves and layout policy changes need their own authorization. If Node is unavailable, report the missed audit and continue independent checks.
+Every finding carries `{code, file, line, severity, section, message, fix_hint}` covering:
+- `layout`: map files, start-context budget, hidden characters, and navigation traps (for detailed `observations` such as `map-routes`, `package-routes`, `document-sections`, and `framework-paths`, also run `node "<plugin root>/scripts/audit.js" --root "<project root>" --json`);
+- `refs`: deterministic Markdown link targets, GitHub heading anchors, case-exact disk paths, clone-view leaks, `SKILL.md` references, frontmatter `related_files`, and stale code-span paths (standalone: `node "<plugin root>/scripts/refs-check.js" --root "<project root>" --json`);
+- `docs`: privacy boundary, `.gitignore` rules, tracked private files, frontmatter schema, size caps, completed task notes, and kebab-case filenames;
+- `maintain`: doc-vs-code drift, stale completed task notes, oversized docs, per-entry groups, and native memory checks.
+
+Use these deterministic findings as verified starting evidence in the ledger, and read [the conventions](../../repo-layout/references/conventions.md) for layout items that matter. Record legitimate framework paths and project-policy exceptions. Code moves and layout policy changes need their own authorization. If Node is unavailable, report the missed check and continue independent checks.
 
 **Every maintained README.** Read [the README reference](readme.md) once, then use its Review mode on each in-scope README, including nested packages, examples and tools, running `node "<plugin root>/scripts/readme-check.js" <README>` on each. In a cleanup, use its Edit or Improve mode only where findings justify it. Group shared corrections while retaining a coverage entry for each README. Keep detailed rubric results in the review ledger; synthesize the actionable findings in the final report unless the user requests full scores. Without Node, report that the checker did not run and make its checks by hand; never claim it ran.
 
