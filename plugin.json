@@ -1,6 +1,6 @@
 {
   "name": "anneal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stop your AI from getting lost in look-alike folders or trusting outdated docs: scans folders and broken links locally, spots where past chats got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "author": {
     "name": "Victor Villegas",
