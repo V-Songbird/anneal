@@ -64,7 +64,7 @@ The first row that holds decides.
 | A navigation finding | where [the skill's step 3](../SKILL.md#3-decide-where-each-finding-goes) sends its `scope`: `map-file` to a path hint, `reporter` to the quieter form in `Commands`, `documentation` to repo-docs, `layout` to repo-layout, `source` against the tool that printed the text, `machine` for the owner's global instruction file |
 | A prompt the owner typed again and again here that only runs steps | the command or script that runs them, plus its map line, after approval |
 | A prompt the owner typed in more than one repository | reported for the owner's global instructions or a personal command, never written |
-| A mistake repeated in several sessions that a machine could catch | reported as a check to write: collet's `check-writer` skill when the directory `.collet/` exists at the root, otherwise the project's own linter or tests |
+| A mistake repeated in several sessions that a machine could catch | reported as a check to write: collet's `check-writer` skill when the directory `.collet/` exists at the root or `check-writer` (`collet:check-writer`) is among the skills loaded in this session, otherwise the project's own linter or tests |
 | A step that belongs to CI, a hook or a schedule | reported, never written |
 
 A prompt that only says to go on, or only answers a question, is no step: it is a stall, which the one-session audit reads, and nothing here. Never invoke check-writer or write a check here; a suggestion is a recommendation in the report.

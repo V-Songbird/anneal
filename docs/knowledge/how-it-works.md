@@ -176,7 +176,7 @@ The skill routes each finding to one place:
 | --- | --- |
 | A project fact | The map file |
 | A fact about your machine | Your own global file, reported and never written |
-| A mistake a machine could catch | A check to write; with a `.collet/` directory, a suggestion to run Collet's `check-writer`, which it never runs |
+| A mistake a machine could catch | A check to write; when Collet is installed in the session or a `.collet/` directory exists, a suggestion to run Collet's `check-writer`, which it never runs |
 | A long document | `repo-docs` |
 | A structural problem | `repo-layout` |
 
