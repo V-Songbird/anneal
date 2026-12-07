@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "1.0.0",
-  "description": "Maps confusing folders, catches outdated docs and broken links, learns from past chats where the assistant got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
+  "description": "Stop your AI from getting lost in look-alike folders or trusting outdated docs: scans folders and broken links locally, spots where past chats got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "license": "MIT",
   "author": {
     "name": "Victor Villegas",
@@ -24,7 +24,7 @@
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
     "displayName": "Anneal",
-    "shortDescription": "Map confusing folders, keep docs current and learn from past chats",
+    "shortDescription": "Stop your AI from getting lost in decoy folders or stale docs",
     "longDescription": "Helps your coding assistant find the right files faster without guessing. Audits confusing folders and missing project maps, catches broken links and outdated docs, learns from past Claude Code, Codex and Antigravity sessions where the assistant went in circles, and blocks invisible characters in instruction files. Changes nothing without your approval.",
     "developerName": "Victor Villegas",
     "category": "Productivity",
@@ -34,6 +34,6 @@
     "logo": "./assets/icon-on-light.png",
     "logoDark": "./assets/icon-on-dark.png",
     "defaultPrompt": ["Audit this repository for what makes it hard to navigate."],
-    "brandColor": "#7B4FA0"
+    "brandColor": "#C85A22"
   }
 }

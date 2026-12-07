@@ -1,7 +1,7 @@
 {
   "name": "anneal",
   "version": "1.0.0",
-  "description": "Maps confusing folders, catches outdated docs and broken links, learns from past chats where the assistant got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
+  "description": "Stop your AI from getting lost in look-alike folders or trusting outdated docs: scans folders and broken links locally, spots where past chats got stuck, and blocks hidden characters across Claude Code, Codex and Antigravity.",
   "author": {
     "name": "Victor Villegas",
     "email": "victor.villegas@tuta.com"
